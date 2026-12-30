@@ -60,7 +60,7 @@ def predict(a):
 def design(a):
     from . import design as d
     designs = catalogue(a)
-    names = a.names or list(designs)
+    names = list(dict.fromkeys([next(iter(designs)), *(a.names or designs)]))      # the first design is the base for LCOE and NPV
     base = None
     print(f"{'design':24s}{'AEP':>8s}{'D':>7s}{'D95':>7s}{'chain':>8s}{'LCOE':>7s}{'NPV':>7s}{'cross':>6s}{'a-a':>7s}{'l-a':>7s}\n"
           f"{'':24s}{'GWh':>8s}{'':7s}{'':7s}{'t':>8s}{'EUR':>7s}{'MEUR':>7s}{'':6s}{'m':>7s}{'m':>7s}")
@@ -139,7 +139,7 @@ def main():
     for name, default in (("ws", 11.0), ("wd", 0.0), ("ti", 12.69), ("hs", None), ("tp", None)):
         q.add_argument(f"--{name}", type=float, default=default)
     q = command(design, "yield, damage, cost and clearances of designs", "models")
-    q.add_argument("--names", nargs="*")
+    q.add_argument("--names", nargs="*", help="only these designs and the first one of the file, the base for LCOE and NPV")
     q = command(rotate, "common rotation of all moorings that keeps the clearances", "models")
     q.add_argument("name")
     q.add_argument("--target", type=int, default=46, help="wanted rotation [deg], default: rotation of the co-design")

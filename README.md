@@ -20,8 +20,8 @@ python -m wepignn predict models rotated_52_dff3 --ws 11 --wd 270      # the 12 
 python -m wepignn rotate models layout_only_dff3                       # closest mooring rotation that keeps the clearances
 ```
 
-Write your own farms in the format of [`designs.yml`](wepignn/designs.yml) and pass the file with `--file`. `--raft` replaces the
-fast estimate of the platform dynamics by the frequency-domain model.
+Write your own farms in the format of [`designs.yml`](wepignn/designs.yml) and pass the file with `--file`. LCOE and NPV refer to the
+first design of the file, here `grid`. `--raft` replaces the fast estimate of the platform dynamics by the frequency-domain model.
 
 ## Reproduce
 

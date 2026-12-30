@@ -9,6 +9,7 @@ description = "Fatigue loads, extreme loads and power of floating wind farms fro
 readme = "README.md"
 requires-python = ">=3.11"
 license = {file = "LICENSE"}
+authors = [{name = "Amar Mondschein"}]
 dependencies = [
     "wemlp @ git+https://github.com/Akaya1001/WE-MLP-ST",
     "numpy", "scipy", "torch", "py_wake>=2.6", "pyyaml",
