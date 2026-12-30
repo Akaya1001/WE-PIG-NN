@@ -1,0 +1,39 @@
+cff-version: 1.2.0
+title: "WE-PIG-NN: physics-informed surrogate model and co-design of floating wind farms"
+message: If you use this software, please cite it and the works listed under references.
+type: software
+authors:
+  - family-names: Mondschein
+    given-names: Amar
+repository-code: https://github.com/Akaya1001/WE-PIG-NN
+license: MIT
+version: 1.0.0
+references:
+  - type: dataset
+    title: "Pre-registration: uniform mooring rotation vs. co-design in a floating wind farm (FAST.Farm, DFF 3.0)"
+    authors: [{family-names: Mondschein, given-names: Amar}]
+    doi: 10.5281/zenodo.25457031
+    year: 2026
+  - type: software
+    title: windfarm-gnn
+    authors: [{name: ETHZ IBK SMM}]
+    repository-code: https://github.com/gduthe/windfarm-gnn
+    license: MIT
+  - type: dataset
+    title: "COREWIND - ACTIVEFLOAT OpenFAST model 15 MW FOWT Grand Canary Island site"
+    authors: [{name: COREWIND}]
+    doi: 10.5281/zenodo.4322585
+    year: 2020
+  - type: article
+    title: Dynamic performance of a passively self-adjusting floating wind farm layout to increase the annual energy production
+    authors:
+      - {family-names: Mahfouz, given-names: Mohammad Youssef}
+      - {family-names: Lozon, given-names: Ericka}
+      - {family-names: Hall, given-names: Matthew}
+      - {family-names: Cheng, given-names: Po Wen}
+    doi: 10.5194/wes-9-1595-2024
+    journal: Wind Energy Science
+    volume: 9
+    start: 1595
+    end: 1615
+    year: 2024

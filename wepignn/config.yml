@@ -1,0 +1,218 @@
+# All constants of the farm model. Turbine, mooring, sea states and OpenFAST settings are in the config.yml of wemlp.
+
+farm:                          # Table 1
+  rotor_diameter: 240.0        # m
+  hub_height: 150.0            # m
+  shear_exponent: 0.14
+  max_crosswind: 3.0           # rotor diameters, turbines further apart have no wake edge
+
+campaign:                      # Tables 2 and 4
+  seed: 20261123               # + 5 for the 4x4 farms
+  first_id: 60
+  families:                    # spacings in rotor diameters
+    pair: {farms: 60, turbines: 2, along: [4, 10], across: [-2.5, 2.5]}
+    chain3: {farms: 60, turbines: 3, along: [4, 8], across: [-1.5, 1.5]}
+    grid2x2: {farms: 80, size: [2, 2]}
+    grid3x2: {farms: 80, size: [3, 2]}
+    grid3x3: {farms: 120, size: [3, 3]}
+    grid4x4: {size: [4, 4]}
+  large_farms: 8               # 4x4
+  held_out: 0.1                # share of the farms of a family for validation and again for the test
+  grid: {spacing: [5, 8], staggered: 0.3, jitter: [0, 0.5, 1.0], jitter_share: [0.4, 0.3, 0.3], min_spacing: 4.0}
+  replicates: {n: 4, farms: [[6.0, 6.0, 10.0, 9.0, 8.0, 101], [7.0, 5.5, 200.0, 15.0, 12.0, 202]]}
+                               # spacings, rotation, wind speed, turbulence, design seed
+  wind_speed: [6, 13, 20]      # m/s, uniform in both parts
+  low_wind_share: 0.7
+  turbulence: [5, 16]          # %
+  swell: [-0.5, 3.0]           # s, added to the peak period
+  max_steepness: 0.05
+  designs: {free: 0.6, mixed: 0.8, base: 1.0}         # cumulative shares of the farms
+  corner_share: 0.36363636363636365                   # 8/22 of the free designs lie on the limits of the design space
+  base_share: 0.5              # share of base moorings in mixed farms
+  base_diameter: 0.1902        # m, nominal
+  clear_segments: false        # true: 38 to 42 segments per line as in the site runs; the loads then need no correction
+  folds: {n: 5, seed: 20261126, order: [grid2x2, grid3x2, grid3x3, chain3, pair]}
+
+verification:                  # runs of the final designs, Tables 31 and 36
+  seed: 20261202
+  wind_speeds: [8.8, 11.0, 13.5]                      # m/s
+  directions: [0, 225, 270]    # deg
+  replicates: {grid: 3, co_design_balanced: 3, co_design_balanced_dff3: 3, layout_only: 2, layout_only_dff3: 2, rotated_46_dff3: 2, rotated_52_dff3: 2}
+  safety: 3.0                  # design fatigue factor
+  draws: 10000
+  yield_margin: 2.0            # %, equivalence of the annual energy
+  contrasts:                   # design, reference, seed of the bootstrap
+    - [co_design_balanced_dff3, layout_only_dff3, 20261203]
+    - [co_design_balanced_dff3, grid, 20261204]
+    - [co_design_balanced_dff3, co_design_balanced, 20261205]
+    - [co_design_balanced_dff3, layout_only, 20261206]
+    - [layout_only_dff3, grid, 20261207]
+    - [layout_only_dff3, layout_only, 20261208]
+    - [co_design_balanced, grid, 20261209]
+    - [co_design_balanced, layout_only, 20261210]
+    - [rotated_52_dff3, layout_only_dff3, 20261220]
+    - [rotated_52_dff3, co_design_balanced_dff3, 20261221]         # not worse if the upper limit stays below 1.3296
+    - [rotated_46_dff3, layout_only_dff3, 20261222]
+    - [co_design_balanced_dff3, rotated_46_dff3, 20261223]
+    - [rotated_52_dff3, rotated_46_dff3, 20261224]
+
+fastfarm:                      # FAST.Farm v3.4.1, wind from TurbSim; lengths in rotor diameters if not stated
+  time: 4200                   # s, the first 600 s are discarded
+  time_step: 0.42              # s, boxes at the turbines; the large box uses a multiple of it
+  max_steps: 9
+  meander_constant: 1.9        # large box: time step <= constant * D / (10 U)
+  bottom: 1                    # m, lowest grid point
+  low_box: {spacing: 35.0, side: 3.0, upstream: 3.0, downstream: 6.0, height: 2.0}      # spacing in m, height above the hub
+  high_box: {spacing: 5.0, narrow: 1.2, wide: 1.6, height: 0.6}
+  wake:
+    dr: 5.0                    # m
+    radii: 73
+    length: 20.0               # distance covered by the wake planes
+    filter: 1.28               # cut-off frequency of the wake filter = value * U / R
+    default: [C_HWkDfl_O, C_HWkDfl_OY, C_HWkDfl_x, C_HWkDfl_xY, C_NearWake, k_vAmb, k_vShr, C_vAmb_DMin, C_vAmb_DMax, C_vAmb_FMin,
+              C_vAmb_Exp, C_vShr_DMin, C_vShr_DMax, C_vShr_FMin, C_vShr_Exp, Mod_WakeDiam, C_WakeDiam, Mod_Meander, C_Meander,
+              Swirl, k_VortexDecay, NumVortices, sigma_D, FilterInit, k_vCurl, Mod_Projection]
+  turbsim: {RandSeed2: 456789, UsableTime: '"ALL"', Z0: 0.03, SCMod1: '"IEC"', SCMod2: '"IEC"', SCMod3: '"IEC"',
+            InCDec1: '"12 0.00035273"', InCDec2: '"12 0.00035273"', InCDec3: '"12 0.00035273"', CohExp: '"0.0"'}
+
+wakes:                         # Table 8, module 1
+  models:                      # deficit, superposition and turbulence model of PyWake
+    bg: [BastankhahGaussianDeficit, SquaredSum, GCLTurbulence]
+    niay: [NiayifarGaussianDeficit, SquaredSum, CrespoHernandez]
+    zong: [ZongGaussianDeficit, SquaredSum, STF2017TurbulenceModel]
+    turbo: [TurboGaussianDeficit, SquaredSum, STF2017TurbulenceModel]
+    niay_lin: [NiayifarGaussianDeficit, LinearSum, CrespoHernandez]
+    bg_max: [BastankhahGaussianDeficit, MaxSum, GCLTurbulence]
+    noj: [NOJDeficit, SquaredSum, GCLTurbulence]
+  expansion: {BastankhahGaussianDeficit: 0.032, NOJDeficit: 0.04}
+  rotor_points: 7
+  meander_constant: 1.9        # wake filter: cut-off frequency = U / (2 * constant * D)
+  meander_spread: 0.35         # lateral deflection = spread * lateral turbulence intensity * distance
+  lateral_turbulence: 0.8      # lateral over longitudinal turbulence intensity
+
+platform:                      # low-frequency mass of platform, turbine and added mass (Table 64)
+  surge_mass: 6.32259666e+7    # kg
+  sway_mass: 6.32229830e+7     # kg
+  yaw_inertia: 4.80761075e+10  # kg m2
+  kaimal_length: 340.2         # m, integral length scale of the longitudinal turbulence
+
+slack:                         # lines without static pretension
+  declination: 80.0            # deg, fairlead angle from which a line counts as vertical
+  stiffness: 5.0               # kN/m, stiffness along the line below which it counts as slack
+  min_stiffness: 2.0           # kN/m, smallest eigenvalue of the horizontal platform stiffness
+
+network:                       # Table 51
+  width: 32
+  dropout: 0.18
+  epochs: 210
+  batch: 64                    # farms
+  learning_rate: {mlp: 0.002, registered: 0.002, tuned: 0.0015}      # the last two are the graph network
+  decay: {input: 0.10, hidden: 0.04}      # weight decay of the input layers and of the other layers
+  clip: 3.0                    # gradient norm
+  average_from: 0.7            # share of the epochs after which the weights are averaged
+  seeds: [42, 102, 202]
+  limits: {structure: 0.9, line: 0.85, slack: 2.5}   # largest correction of the logarithmic loads (Table 64)
+  loss:                        # Table 64
+    targets: [3, 1.5, 1.2, 1.5, 2.5, 1.2, 5, 5, 5, 3, 3.5, 3]
+    structure: 0.10
+    line: 0.16
+    relative: 0.14
+    critical: 0.45
+    huber: 0.15
+    softmax: 0.05
+    floor: 0.10                # kN
+
+boosting:                      # histogram gradient boosting, Table 51; registered: published model that chose the designs
+  tuned: {max_iter: 450, learning_rate: 0.035, max_leaf_nodes: 27, min_samples_leaf: 8, l2_regularization: 6.0, max_features: 0.30}
+  registered: {max_iter: 350, learning_rate: 0.04, max_leaf_nodes: 27, min_samples_leaf: 12, l2_regularization: 4.0, max_features: 0.35}
+
+stacker:                       # Table 64
+  weights: [1.3, 0.55, 0.85, 1.4]        # E1, MAPE, logarithmic error, error of the critical line
+  shrink: 0.001
+  shrink_lines: 0.015
+  load: 40.0                   # kN, between low and high line loads
+
+extremes:                      # models of the hourly extremes (Table 64)
+  boosting: {max_iter: 450, learning_rate: 0.04, max_leaf_nodes: 31, min_samples_leaf: 20, l2_regularization: 1.0,
+             early_stopping: true, validation_fraction: 0.1, n_iter_no_change: 20}
+  network: {hidden_layer_sizes: [64, 32], alpha: 2.0, learning_rate_init: 0.001, early_stopping: true, validation_fraction: 0.1, max_iter: 200}
+  floor: 0.03                  # added to the spread of the models
+  search: {boosting: 0.6, ridge: 0.4}    # weights in the design search
+
+bootstrap: {draws: 4000, seed: 20261127, margin: {E1: 0.5, E2: 0.005}}       # margins of the equivalence test, Table 18
+
+site:                          # Table 23
+  wind_speeds: [6.2, 8.8, 11.0, 13.5, 16.5]           # m/s
+  turbulence: [13.50, 13.50, 12.69, 11.74, 10.98]     # %
+  mean_wind_speed: 9.5         # m/s, Rayleigh distribution
+  wind_range: [3.0, 25.0]      # m/s
+  directions: [0, 45, 90, 135, 180, 225, 270, 315]    # deg
+  direction_weights: [0.2775, 0.0660, 0.0480, 0.0590, 0.1135, 0.1935, 0.1430, 0.0995]
+
+fatigue:                       # Eq. (17)
+  life: 25.0                   # years
+  sn_parameter: 6.0e+10        # MPa^3, studless chain in seawater (DNV-OS-E301), slope 3
+breaking_load: 27400.0         # kN/m2, factor of Eq. (10) for grade R4
+
+limits:                        # Table 61 and Appendix H.6
+  damage: 1.0                  # upper bound of the damage over the design life
+  strength: 1.67               # safety factor on the breaking load
+  offset: 35.0                 # m
+  tension: 200.0               # kN, smallest static line tension
+  distance: 1.25               # distance to the training data relative to its 99 % quantile
+  spacing: 960.0               # m, 4 rotor diameters
+  anchor_anchor: 100.0         # m
+  line_anchor: 73.93           # m, 50 m plus the largest platform offset
+  tolerance: 1.0               # deg, installation tolerance of the headings
+
+search:
+  half_width: {small: 1200.0, large: 1500.0}          # m, 5.76 and 9.00 km2
+  diameter: [0.115, 0.1902]    # m
+  sector: [75.0, 145.0]        # deg between neighbouring lines
+  penalties: {strength: 30.0, offset: 4.0, distance: 65.0, tension: 0.05}
+  reoptimization:              # Appendix H.6
+    layout: {population: 12, generations: 50, seeds: [101, 102], spread: 250.0}
+    rotation: {population: 12, generations: 40, seeds: [201], spread: 15.0}
+    joint: {population: 16, generations: 120, seeds: [301, 302], spread: [150.0, 15.0]}
+    yield_tolerance: 0.005
+  codesign:                    # Table 61; first the positions for yield, then positions and moorings
+    population: 10
+    generations: 8
+    layout:
+      start: [[-1500, -1500], [0, -1500], [1500, -1500], [-1380, 180], [120, 180], [1440, -180], [-1500, 1500], [0, 1500], [1500, 1500]]
+      spread: 220.0            # m
+      seed: 42
+    runs:                      # price of the chain [GWh/t], least gain in yield over the grid [GWh], seed
+      max_aep: [0.0005, 0.0, 43]
+      balanced: [0.0040, 0.0, 44]
+      min_mass: [0.0120, 15.0, 45]
+    penalty: 250.0
+    damage: 20.0
+    spread: 90.0               # m, positions
+    variables:                 # start, spread, lower and upper limit
+      heading: [-165.0, 30.0, -180.0, 180.0]
+      sector_1: [120.0, 15.0, 75.0, 145.0]
+      sector_2: [120.0, 15.0, 75.0, 145.0]
+      diameter_1: [0.1902, 0.012, 0.115, 0.1902]
+      diameter_2: [0.1902, 0.012, 0.115, 0.1902]
+      diameter_3: [0.1880, 0.012, 0.115, 0.1902]
+      radius_1: [740.0, 45.0, 600.0, 810.0]
+      radius_2: [740.0, 45.0, 600.0, 810.0]
+      radius_3: [700.0, 45.0, 600.0, 810.0]
+      slack: [0.220, 0.012, 0.195, 0.250]
+      slack_skew: [0.005, 0.008, -0.025, 0.025]
+    scale: [1.0, 0.045, 0.85, 1.06]                   # factor on the diameters of each turbine
+
+economics:                     # Table 25
+  interest: 0.06
+  life: 25                     # years
+  investment: 472.5            # million EUR
+  operation: 10.8              # million EUR per year
+  chain: 4500.0                # EUR/t
+  energy: 90.0                 # EUR/MWh
+
+files:                         # names of the published model files (Zenodo 10.5281/zenodo.25457031)
+  mlp: A_fact_node_mlp_no_mp_export.pt
+  gnn: v2lite_pure_phys_del_clean.pt
+  boosting: hgbr_and_stacker_del_clean.joblib
+  extremes: extremes.joblib    # own training only

@@ -1,0 +1,26 @@
+[build-system]
+requires = ["setuptools>=68"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "wepignn"
+version = "1.0.0"
+description = "Fatigue loads, extreme loads and power of floating wind farms from a physics-informed surrogate model"
+readme = "README.md"
+requires-python = ">=3.11"
+license = {file = "LICENSE"}
+dependencies = [
+    "wemlp @ git+https://github.com/Akaya1001/WE-MLP-ST",
+    "numpy", "scipy", "torch", "py_wake>=2.6", "pyyaml",
+    "scikit-learn==1.9.0",      # version of the published models
+]
+
+[project.optional-dependencies]
+raft = ["wemlp[raft] @ git+https://github.com/Akaya1001/WE-MLP-ST"]
+test = ["pytest"]
+
+[tool.setuptools.packages.find]
+include = ["wepignn*"]
+
+[tool.setuptools.package-data]
+wepignn = ["*.yml"]
